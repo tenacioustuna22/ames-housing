@@ -1,0 +1,81 @@
+---
+title: "Ames_Graphs"
+format: html
+editor: visual
+---
+
+#### 
+
+# Exploration
+
+#### Getting the distribution of the Sale Prices:
+
+```{r}
+library(tidyverse)
+ames <- read_csv("data/raw/train.csv")
+```
+
+```{r}
+ggplot(ames, aes(x = SalePrice)) +    
+  geom_histogram()
+```
+
+```{binwidth = 20000) +}
+  scale_x_continuous(labels = scales::comma) 
+```
+
+First thing that stands out to me, the pricing is skewed to the right, with most of the sales occurring around the price of \$150,000.
+
+I would like to organize the data to where my more important variables are towards the front, and the less important ones are toward the back.
+
+```{r}
+ggplot(ames, aes(x = factor(OverallCond), y = SalePrice)) +   
+  geom_boxplot() +   
+  scale_y_continuous(labels = scales::comma) 
+```
+
+```{r}
+ggplot(ames, aes(x = factor(OverallQual), y = SalePrice)) +   
+  geom_boxplot() +   
+  scale_y_continuous(labels = scales::comma)
+```
+
+```{r}
+ggplot(ames, aes(x = GrLivArea, y = SalePrice)) +    
+  geom_point()+   
+  geom_smooth(method = "lm")+ 
+  scale_y_continuous(labels = scales::comma) 
+```
+
+```{r}
+ggplot(ames, aes(x = factor(YrSold), y = SalePrice)) +   
+  geom_boxplot() +    
+  scale_y_continuous(labels = scales::comma) 
+```
+
+```{r}
+ggplot(ames, aes(x = YearRemodAdd, y = SalePrice)) +   
+  geom_point() +    
+  geom_smooth(method = "lm") +   
+  scale_y_continuous(labels = scales::comma) 
+```
+
+```{r}
+ggplot(ames, aes(x = CentralAir, y = SalePrice)) +    
+  geom_boxplot() +    
+  scale_y_continuous(labels = scales::comma)
+```
+
+```{r}
+ggplot(ames, aes(x = HeatingQC, y = SalePrice)) + 
+  geom_boxplot() +    
+  scale_y_continuous(labels = scales::comma)
+```
+
+```{r}
+ggplot(ames, aes(x = KitchenQual, y = SalePrice)) +    
+  geom_boxplot() +    
+  scale_y_continuous(labels = scales::comma)
+```
+
+# 

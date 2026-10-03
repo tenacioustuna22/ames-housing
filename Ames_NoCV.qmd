@@ -1,0 +1,100 @@
+---
+title: "Ames No Cross Validation"
+format: html
+editor: visual
+editor_options: 
+  chunk_output_type: console
+---
+
+# No Cross Validation
+
+# Setup
+
+```{r}
+library(tidyverse)
+ames <- read_csv("data/raw/train.csv")
+
+```
+
+# Exploration
+
+# Train/Test Split
+
+#### First: set seed.
+
+```{r}
+set.seed(123)
+```
+
+#### Second: find the total amount of observations and choose which ones go into training.
+
+Takes 80% of the rows
+
+```{r}
+n = nrow(ames)
+train_indicies <- sample(1:n, size = 0.8 * n)
+```
+
+#### Third: Split train and test data.
+
+```{r}
+
+train <-  ames |> slice(train_indicies)
+test <-  ames |> slice(-train_indicies)
+```
+
+#### Fourth: Cross Validation
+
+```{r}
+train <- mutate(train, sample(rep_len(1:5, nrow(train))))
+```
+
+# Modeling
+
+Formulas that are input into the LM model
+
+```{r}
+formulas <- c(
+  'SalePrice ~ GrLivArea',
+  'SalePrice ~ GrLivArea + OverallQual',
+  'SalePrice ~ GrLivArea + OverallQual + Neighborhood',
+  'SalePrice ~ GrLivArea + OverallQual + Neighborhood + BldgType',
+  'SalePrice ~ GrLivArea + OverallQual + Neighborhood + BldgType + BedroomAbvGr',
+  
+)
+
+```
+
+Inputting them into the model
+
+```{r}
+fit_model <- function(formula_text, train_data) {
+  lm(as.formula(formula_text), train_data)
+}
+```
+
+# Evaluation
+
+#### RMSE Calculation:
+
+```{r}
+rmse <- function(model, test_data) {
+  prediction <- predict(model, test_data)
+  sqrt(mean((test_data$SalePrice - prediction)^2, na.rm = TRUE))
+}
+```
+
+# Calculations
+
+```{r}
+models <- map(formulas, fit_model, train_data = train)
+rmses <- map_dbl(models, rmse, test_data = test)
+```
+
+```{r}
+results <- tibble(
+  Model = paste0("Model ", seq_along(formulas)),
+  RMSE = rmses,
+  Factors = as.character(formulas),
+)
+```

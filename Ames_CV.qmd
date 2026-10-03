@@ -1,0 +1,114 @@
+---
+title: "Ames housing regression analysis"
+format: html
+editor: visual
+editor_options: 
+  chunk_output_type: console
+---
+
+# Setup
+
+```{r}
+library(tidyverse)
+ames <- read_csv("data/raw/train.csv")
+
+```
+
+Arranging the Data into what I think the most important factors are going to be:
+
+```{r}
+ames <- ames |> 
+  relocate(SalePrice, GrLivArea, YrSold, MoSold, OverallQual, 
+           OverallCond, YearBuilt, YearRemodAdd, HeatingQC, CentralAir)
+ames <- ames |> 
+  mutate(Neighborhood = fct_lump_min(Neighborhood, 20))
+```
+
+```{r}
+set.seed(123)
+```
+
+#### Second: find the total amount of observations and choose which ones go into training.
+
+Takes 80% of the rows
+
+```{r}
+n = nrow(ames)
+train_indicies <- sample(1:n, size = 0.8 * n)
+```
+
+#### Third: Split train and test data.
+
+```{r}
+
+train <-  ames |> slice(train_indicies)
+test <-  ames |> slice(-train_indicies)
+```
+
+#### Fourth: Cross Validation
+
+```{r}
+set.seed(456)
+k <- 5
+train <- mutate(train, fold = sample(rep_len(1:k, nrow(train))))
+```
+
+#### Functions
+
+```{r}
+formulas <- c(
+  'SalePrice ~ GrLivArea',
+  'SalePrice ~ GrLivArea + OverallQual',
+  'SalePrice ~ GrLivArea + OverallQual + Neighborhood',
+  'SalePrice ~ GrLivArea + OverallQual + Neighborhood + BldgType',
+  'SalePrice ~ GrLivArea + OverallQual + Neighborhood + BldgType + BedroomAbvGr'
+)
+```
+
+```{r}
+fit_model <- function(formula_text, train_data) {
+  lm(as.formula(formula_text), train_data)
+}
+```
+
+```{r}
+rmse <- function(model, test_data) {
+  prediction <- predict(model, test_data)
+  sqrt(mean((test_data$SalePrice - prediction)^2, na.rm = TRUE))
+}
+```
+
+```{r}
+cv_fold <- function(i, formula) { 
+  fold_train <- filter(train, fold != i)
+  fold_test <- filter(train, fold == i)
+  model_fold <- fit_model(formula, fold_train)
+  rmse(model_fold, fold_test)
+  }
+```
+
+# Calculations
+
+```{r}
+ rmses_CV <- map_dbl(formulas, \(f) mean(map_dbl(1:k, cv_fold, formula = f)))
+```
+
+```{r}
+results_CV <- tibble(
+  Model = paste0("Model ", seq_along(formulas)),
+  RMSE = rmses_CV,
+  Factors = as.character(formulas),
+)
+```
+
+Final Calculation on Test Data:
+
+```{r}
+best_model <- results_CV |> slice_min(RMSE, n = 1)
+```
+
+```{r}
+final_test1 <- fit_model(best_model$Factors, train)
+
+final_test2 <- rmse(final_test1, test)
+```

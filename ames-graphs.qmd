@@ -1,26 +1,21 @@
 ---
-title: "Ames_Graphs"
+title: "Ames Graphs"
 format: html
 editor: visual
+editor_options: 
+  chunk_output_type: console
 ---
-
-#### 
-
-# Exploration
-
-#### Getting the distribution of the Sale Prices:
 
 ```{r}
 library(tidyverse)
 ames <- read_csv("data/raw/train.csv")
 ```
 
+#### Getting the distribution of the Sale Prices:
+
 ```{r}
 ggplot(ames, aes(x = SalePrice)) +    
-  geom_histogram()
-```
-
-```{binwidth = 20000) +}
+  geom_histogram(binwidth = 20000) +
   scale_x_continuous(labels = scales::comma) 
 ```
 

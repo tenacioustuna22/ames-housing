@@ -59,8 +59,7 @@ formulas <- c(
   'SalePrice ~ GrLivArea + OverallQual',
   'SalePrice ~ GrLivArea + OverallQual + Neighborhood',
   'SalePrice ~ GrLivArea + OverallQual + Neighborhood + BldgType',
-  'SalePrice ~ GrLivArea + OverallQual + Neighborhood + BldgType + BedroomAbvGr',
-  
+  'SalePrice ~ GrLivArea + OverallQual + Neighborhood + BldgType + BedroomAbvGr'
 )
 
 ```
@@ -83,8 +82,6 @@ rmse <- function(model, test_data) {
   sqrt(mean((test_data$SalePrice - prediction)^2, na.rm = TRUE))
 }
 ```
-
-# Calculations
 
 ```{r}
 models <- map(formulas, fit_model, train_data = train)

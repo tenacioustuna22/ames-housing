@@ -1,0 +1,91 @@
+---
+title: "Ames Housing First Iteration"
+format: html
+editor: visual
+editor_options: 
+  chunk_output_type: console
+---
+
+```{r}
+library(tidyverse)
+ames <- read_csv("data/raw/train.csv")
+
+```
+
+```{r}
+ames <- ames |> 
+  relocate(SalePrice, GrLivArea, YrSold, MoSold, OverallQual, 
+           OverallCond, YearBuilt, YearRemodAdd, HeatingQC, CentralAir)
+```
+
+#### Set the seed.
+
+```{r}
+set.seed(123)
+```
+
+#### Find the total amount of observations and choose which ones go into training.
+
+```{r}
+n = nrow(ames)
+train_indicies <- sample(1:n, size = 0.8 * n)
+```
+
+#### Split train and test data.
+
+```{r}
+
+train <-  ames |> slice(train_indicies)
+test <-  ames |> slice(-train_indicies)
+```
+
+#### Try out different models.
+
+```{r}
+model1 <- lm(SalePrice ~ GrLivArea, train)
+summary(model1)
+```
+
+```{r}
+model2 <- lm(SalePrice ~ GrLivArea + OverallQual, train)
+summary(model2) 
+```
+
+```{r}
+model3 <- lm(SalePrice ~ GrLivArea + OverallQual + Neighborhood, train)
+summary(model3)
+```
+
+```{r}
+model4 <- lm(SalePrice ~ GrLivArea + OverallQual + Neighborhood + 
+               BldgType, train)
+summary(model4)
+```
+
+```{r}
+model5 <- lm(SalePrice ~ GrLivArea + OverallQual + Neighborhood + 
+               BldgType + BedroomAbvGr, train)
+summary(model5)
+```
+
+#### RMSE Calculation:
+
+```{r}
+rmse <- function(model, test_data) {
+  prediction <- predict(model, test_data)
+  sqrt(mean((test_data$SalePrice - prediction)^2, na.rm = TRUE))
+}
+```
+
+```{r}
+models <- list(
+  model1, model2, model3, model4, model5
+)
+```
+
+```{r}
+results <- tibble(
+  Model = paste0("Model ", seq_along(models)),
+  RMSE = map_dbl(models, rmse, test_data = test)
+)
+```
